@@ -13,6 +13,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { useCart } from "@/contexts/cart-context";
+import { CountdownTimer } from "@/components/countdown-timer";
+import { EVENT, TICKET_TIERS, getTier } from "@/lib/event";
 
 interface TicketEvent {
   _id: string;
@@ -26,25 +28,16 @@ interface TicketEvent {
   tag: string;
 }
 
-const TAKWABAY_EVENT = {
-  title: "THE WET SKY PARTY x +234WKND",
-  price: 15000,
-  date: "DEC 11, 2026",
-  location: "Undisclosed Location, Lagos",
-  description:
-    "The Wet Sky Party is the most anticipated night experience of the year — music, culture, and an energy that goes from sunset to after dark.",
-};
-
 const FALLBACK_EVENT: TicketEvent = {
-  _id: "1",
-  title: TAKWABAY_EVENT.title,
-  location: TAKWABAY_EVENT.location,
-  date: TAKWABAY_EVENT.date,
-  price: TAKWABAY_EVENT.price,
-  image: "/images/img-02.jpg",
-  description: TAKWABAY_EVENT.description,
-  capacity: "Limited Spots",
-  tag: "Hot Event",
+  _id: EVENT.id,
+  title: EVENT.title,
+  location: EVENT.location,
+  date: EVENT.date,
+  price: getTier("regular").price,
+  image: EVENT.image,
+  description: EVENT.description,
+  capacity: EVENT.capacity,
+  tag: EVENT.tag,
 };
 
 export default function TicketsPage() {
@@ -64,7 +57,7 @@ export default function TicketsPage() {
           setEvents(
             data.events.map((event: TicketEvent) => ({
               ...event,
-              ...TAKWABAY_EVENT,
+              ...FALLBACK_EVENT,
             })),
           );
         } else {
@@ -77,18 +70,22 @@ export default function TicketsPage() {
     fetchEvents();
   }, []);
 
-  const handleAddToCart = (event: TicketEvent) => {
-    setLoadingItems((prev) => ({ ...prev, [event._id]: true }));
+  const [selectedTier, setSelectedTier] = useState<Record<string, string>>({});
+
+  const handleAddToCart = (event: TicketEvent, tierId: string) => {
+    const tier = getTier(tierId);
+    setLoadingItems((prev) => ({ ...prev, [tierId]: true }));
     addItem({
-      id: event._id,
-      title: event.title,
-      price: event.price,
+      id: `${event._id}-${tier.id}`,
+      title: `${event.title} — ${tier.name}`,
+      price: tier.price,
       image: event.image,
       date: event.date,
       location: event.location,
+      tierId: tier.id,
     });
     setTimeout(
-      () => setLoadingItems((prev) => ({ ...prev, [event._id]: false })),
+      () => setLoadingItems((prev) => ({ ...prev, [tierId]: false })),
       1000,
     );
   };
@@ -113,18 +110,29 @@ export default function TicketsPage() {
                   The Experience
                 </span>
               </div>
-              <h1 className="text-4xl md:text-6xl font-black tracking-tighter mb-6 text-[#FF6542] italic">
-                SECURE YOUR
+              <h1 className="text-4xl md:text-6xl font-black tracking-tighter mb-4 text-[#FF6542] italic">
+                A WKND
                 <br />
-                TICKET
+                EXPERIENCE
               </h1>
-              <p className="text-base text-[#EFD6AC] opacity-70 leading-relaxed mb-8 max-w-lg">
-                Join the most exclusive weekend experience. Limited spots
-                available for the culture.
+              <p className="text-base text-[#EFD6AC] opacity-70 leading-relaxed mb-4 max-w-lg">
+                December 26. The definitive takeover. Limited spots available
+                for the culture.
               </p>
+              <div className="mb-6">
+                <CountdownTimer
+                  targetISO={EVENT.dateISO}
+                  className="scale-90 origin-left"
+                />
+              </div>
               <Button
                 size="default"
                 className="rounded-full bg-[#FF6542] hover:bg-[#FF6542]/80 text-white font-bold h-12 px-6"
+                onClick={() =>
+                  document
+                    .getElementById("tiers")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
               >
                 Get Tickets
               </Button>

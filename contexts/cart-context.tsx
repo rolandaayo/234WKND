@@ -10,6 +10,7 @@ export interface CartItem {
   image?: string;
   date?: string;
   location?: string;
+  tierId?: string;
   deleted?: boolean;
 }
 
