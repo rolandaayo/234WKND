@@ -180,12 +180,62 @@ export default function TicketsPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
               <h2 className="text-2xl md:text-4xl font-black tracking-tight mb-3 text-[#FF6542]">
-                THE WKND EXPERIENCE
+                A WKND EXPERIENCE
               </h2>
               <p className="text-[#EFD6AC]/60">
-                Your ticket to the ultimate Wet Sky experience.
+                December 26, 2026 — your ticket to the ultimate weekend
+                experience.
               </p>
             </div>
+          </div>
+
+          {/* Ticket Tiers */}
+          <div
+            id="tiers"
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10"
+          >
+            {TICKET_TIERS.map((tier) => (
+              <div
+                key={tier.id}
+                className={`relative rounded-2xl border p-6 flex flex-col ${
+                  tier.badge
+                    ? "border-[#FF6542] bg-[#FF6542]/10"
+                    : "border-[#FF6542]/20 bg-black/40"
+                }`}
+              >
+                {tier.badge && (
+                  <span className="absolute -top-3 left-6 px-3 py-1 rounded-full bg-[#FF6542] text-white text-[9px] font-black uppercase tracking-widest">
+                    {tier.badge}
+                  </span>
+                )}
+                <h3 className="font-bold text-lg text-white mb-1">
+                  {tier.name}
+                </h3>
+                <p className="text-3xl font-black text-[#FF6542] mb-4">
+                  ₦{tier.price.toLocaleString()}
+                </p>
+                <ul className="space-y-2 mb-6 flex-1">
+                  {tier.perks.map((perk) => (
+                    <li
+                      key={perk}
+                      className="flex items-start gap-2 text-sm text-[#EFD6AC]/70"
+                    >
+                      <Ticket className="h-4 w-4 text-[#FF6542] shrink-0 mt-0.5" />
+                      {perk}
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  onClick={() =>
+                    handleAddToCart(featured || FALLBACK_EVENT, tier.id)
+                  }
+                  disabled={loadingItems[tier.id]}
+                  className="bg-[#FF6542] text-white hover:bg-[#FF6542]/80 font-bold rounded-full"
+                >
+                  {loadingItems[tier.id] ? "Adding..." : "Add to Cart"}
+                </Button>
+              </div>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 gap-6">
