@@ -270,7 +270,7 @@ export default function TicketsPage() {
                     <p className="text-[#EFD6AC]/70 mb-6 leading-relaxed">
                       {event.description}
                     </p>
-                    <div className="flex items-center gap-6 mb-8">
+                    <div className="flex items-center gap-6 mb-6">
                       <div className="flex items-center gap-2">
                         <MapPin className="h-4 w-4 text-[#FF6542]" />
                         <span className="text-sm text-[#EFD6AC]">
@@ -284,20 +284,51 @@ export default function TicketsPage() {
                         </span>
                       </div>
                     </div>
+                    <div className="flex flex-wrap gap-2 mb-8">
+                      {TICKET_TIERS.map((tier) => (
+                        <button
+                          key={tier.id}
+                          onClick={() =>
+                            setSelectedTier((prev) => ({
+                              ...prev,
+                              [event._id]: tier.id,
+                            }))
+                          }
+                          className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                            (selectedTier[event._id] || "regular") === tier.id
+                              ? "bg-[#FF6542] text-white"
+                              : "bg-[#FF6542]/10 text-[#EFD6AC] hover:bg-[#FF6542]/30 border border-[#FF6542]/30"
+                          }`}
+                        >
+                          {tier.name} · ₦{tier.price.toLocaleString()}
+                        </button>
+                      ))}
+                    </div>
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-2xl font-black text-[#FF6542]">
-                          ₦{event.price.toLocaleString()}
+                        <span className="text-sm text-[#EFD6AC]/60">From</span>
+                        <span className="text-2xl font-black text-[#FF6542] ml-2">
+                          ₦{getTier("regular").price.toLocaleString()}
                         </span>
-                        <span className="text-[#EFD6AC]/60 ml-2 text-sm"></span>
                       </div>
                       <div className="flex gap-3">
                         <Button
-                          onClick={() => handleAddToCart(event)}
-                          disabled={loadingItems[event._id]}
+                          onClick={() =>
+                            handleAddToCart(
+                              event,
+                              selectedTier[event._id] || "regular",
+                            )
+                          }
+                          disabled={
+                            loadingItems[
+                              `${event._id}-${selectedTier[event._id] || "regular"}`
+                            ]
+                          }
                           className="bg-[#FF6542] text-white hover:bg-[#FF6542]/80 font-bold px-6 py-2 rounded-full"
                         >
-                          {loadingItems[event._id] ? (
+                          {loadingItems[
+                            `${event._id}-${selectedTier[event._id] || "regular"}`
+                          ] ? (
                             <>
                               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                               Adding...
